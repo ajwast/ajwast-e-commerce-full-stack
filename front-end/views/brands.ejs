@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/stylesheets/login.css" />
+  <link rel="stylesheet" href="/stylesheets/style.css" />
+  <link rel="stylesheet" href="/css/bootstrap.min.css" />
+  <script src="/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/admin.js"></script>
+  <script type="module" src="/js/brands.js"></script>
+
+
+<body>
+  <div class="container">
+    <%- include('./partials/navbar.ejs') %>
+    <div class="bg-danger p-3 text-light fw-bold mb-5">
+      <h1 class="fw-bolder">Dashboard</h1>
+    </div>
+
+    <button class="btn btn-danger mt-5 mb-3" id="new-brand"> Create New Brand</button>
+
+    <%- include('./partials/mainTable.ejs') %>
+    <%- include('./partials/modals.ejs') %>
+
+  </div>
+
+</body>
+
+</html>

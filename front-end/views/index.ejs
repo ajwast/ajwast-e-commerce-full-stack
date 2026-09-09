@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title><%= title %></title>
+  <link rel="stylesheet" href="css/bootstrap.min.css" />
+  <script src="js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="/stylesheets/login.css" />
+  <link rel="stylesheet" href="/stylesheets/style.css" />
+  <script src="../js/login.js" defer></script>
+</head>
+
+<body>
+  <div class="bg-danger p-3 text-light fw-bold mb-5">
+    <h1 class="fw-bolder"><%= title %></h1>
+    <p>Admin login for <%= title %></p>
+  </div>
+
+
+  <div id="login-form">
+    <form action="/login/password" method="post">
+      <section>
+        <h3 class="mb-5">Login</h2>
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" required autofocus />
+      </section>
+      <section>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="password" required />
+      </section>
+      <button type="submit">Sign in</button>
+    </form>
+    <hr />
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,12 @@
+  <h3 class="mb-4"> <%= heading %> </h3>
+  <table class="table table-bordered table-responsive table-hover" id="main-table">
+    <thead class="">
+      <tr>
+        <% titles.forEach(element => { %>
+        <th class="py-1 fw-bold"> <%= element %> </th>
+        <% }); %>
+        <th></th>
+      </tr>
+
+    </thead>
+  </table>
