@@ -1,5 +1,5 @@
 const db = require("../models/index.js");
-const { hashPassword } = require("./cryto.js");
+const { hashPassword } = require("./crypto.js");
 const crypto = require("crypto");
 
 const CRUDService = require("../services/CRUDService.js");

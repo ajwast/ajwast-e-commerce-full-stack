@@ -48,14 +48,41 @@ router.get("/checkout/now", validateAuth, checkUser, async (req, res) => {
       return res.status(400).json(msg.error(400, "Cart is empty"));
     }
 
+    // Verify stock availability for all cart items before creating order
+    for (const item of cart.cartItems) {
+      const product = await db.Product.findOne({
+        where: { id: item.productId },
+      });
+      if (!product || product.isDeleted || product.quantity < item.quantity) {
+        return res
+          .status(400)
+          .json(
+            msg.error(
+              400,
+              `Insufficient stock or unavailable product: ${product ? product.name : "ID " + item.productId}`,
+            ),
+          );
+      }
+    }
+
     const { liveMembershipStatus } = cart;
 
     // Snapshot the membership for the current order
     const order = await orderService.create(id, liveMembershipStatus.id);
 
-    // Add items to order with the discount applied
-    for (const item of cart.cartItems) {
-      await orderService.addItem(item, order.id, liveMembershipStatus.discount);
+    try {
+      // Add items to order with the discount applied
+      for (const item of cart.cartItems) {
+        await orderService.addItem(
+          item,
+          order.id,
+          liveMembershipStatus.discount,
+        );
+      }
+    } catch (err) {
+      // Rollback created order if item addition fails
+      await orderService.delete(order.id);
+      throw err;
     }
 
     // Update user profile membership for NEXT purchase

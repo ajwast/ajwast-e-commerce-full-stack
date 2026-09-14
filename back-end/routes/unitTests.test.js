@@ -5,7 +5,8 @@ jest.mock("../models/index.js", () => ({
   Brand: { findOne: jest.fn(), create: jest.fn() },
   Category: { findOne: jest.fn(), create: jest.fn() },
   Product: { findOne: jest.fn(), create: jest.fn() },
-  User: { findOne: jest.fn() },
+  User: { findOne: jest.fn(), create: jest.fn() },
+  Cart: { create: jest.fn(), findOne: jest.fn() },
   sequelize: { query: jest.fn() },
 }));
 
@@ -311,3 +312,90 @@ test("Delete the TEST_PRODUCT", async () => {
     expect.objectContaining({ isDeleted: true }),
   );
 });
+
+// TEST 9 Register a new user with email containing dots prior to @ (e.g., john.doe@email.com)
+test("User signup succeeds for email with dot before @", async () => {
+  const mockUser = {
+    id: 1,
+    firstname: "John",
+    surname: "Doe",
+    username: "johndoe123",
+    email: "john.doe@email.com",
+    address: "123 Street",
+    city: "Oslo",
+    phone: "12345678",
+  };
+
+  db.User.findOne.mockResolvedValue(null);
+  db.User.create.mockResolvedValue(mockUser);
+  if (!db.Cart) db.Cart = { create: jest.fn() };
+  db.Cart.create.mockResolvedValue({ id: 1, userId: 1 });
+
+  const res = await request(app).post("/auth/register").send({
+    firstname: "John",
+    surname: "Doe",
+    username: "johndoe123",
+    email: "john.doe@email.com",
+    password: "password123",
+    address: "123 Street",
+    city: "Oslo",
+    phone: "12345678",
+  });
+
+  expect(res.statusCode).toBe(200);
+  expect(res.body.status).toBe("success");
+  expect(res.body.data.user.email).toBe("john.doe@email.com");
+});
+
+// TEST 10 Search for products excludes deleted items
+test("Search query excludes deleted items", async () => {
+  db.sequelize.query.mockResolvedValue([[], {}]);
+
+  const res = await request(app).post("/search").send({ name: "Phone" });
+
+  expect(res.statusCode).toBe(200);
+  expect(res.body.status).toBe("success");
+  expect(db.sequelize.query).toHaveBeenCalledWith(
+    expect.stringContaining("products.isDeleted = 0 OR products.isDeleted = false"),
+    expect.any(Object),
+  );
+});
+
+// TEST 11 Checkout fails gracefully when item stock is insufficient
+test("Checkout returns 400 error when stock is insufficient", async () => {
+  const { validateAuth, checkUser } = require("../middleware/auth.js");
+  validateAuth.mockImplementation((req, res, next) => {
+    req.user = { id: 1, username: "testuser", role: 2 };
+    next();
+  });
+  checkUser.mockImplementation((req, res, next) => next());
+
+  if (!db.Cart) db.Cart = { findOne: jest.fn() };
+  if (!db.CartItem) db.CartItem = { sum: jest.fn() };
+  if (!db.OrderItem) db.OrderItem = { sum: jest.fn() };
+
+  db.Cart.findOne.mockResolvedValue({
+    id: 1,
+    userId: 1,
+    cartItems: [{ productId: 10, quantity: 100 }],
+    get: () => ({ id: 1, userId: 1, cartItems: [{ productId: 10, quantity: 100 }] }),
+  });
+  db.OrderItem.sum.mockResolvedValue(0);
+  db.Membership = { findAll: jest.fn().mockResolvedValue([{ id: 1, threshold: 0, discount: 0 }]) };
+
+  db.Product.findOne.mockResolvedValue({
+    id: 10,
+    name: "Low Stock Item",
+    quantity: 5,
+    isDeleted: false,
+  });
+
+  const res = await request(app).get("/cart/checkout/now");
+
+  expect(res.statusCode).toBe(400);
+  expect(res.body.status).toBe("error");
+  expect(res.body.data.result).toContain("Insufficient stock");
+});
+
+
+

@@ -26,7 +26,7 @@ router.get("/", validateAuth, async (req, res) => {
     }
 
     const activeProducts = allProducts.filter((product) => {
-      return product.isDeleted === 0;
+      return !product.isDeleted;
     });
     const data = {
       result: "Retrieved all active products",

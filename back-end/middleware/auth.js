@@ -24,19 +24,21 @@ function validateAuth(req, res, next) {
 }
 
 function checkUser(req, res, next) {
-  if (req.user.role === 0 || !req.user) {
-    return res.json(msg.error(401, "Only logged in users access this"));
+  if (!req.user || req.user.role === 0) {
+    return res
+      .status(401)
+      .json(msg.error(401, "Only logged in users access this"));
   }
   next();
 }
 
 function checkAdmin(req, res, next) {
-  if (req.user.role === 1) {
+  if (req.user && req.user.role === 1) {
     return next();
   }
-  res
-    .status(400)
-    .json(msg.error(400, "Must be logged in as admin to access this"));
+  return res
+    .status(403)
+    .json(msg.error(403, "Must be logged in as admin to access this"));
 }
 
 module.exports = { validateAuth, checkAdmin, checkUser };

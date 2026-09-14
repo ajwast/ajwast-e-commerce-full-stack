@@ -1,5 +1,5 @@
 const crypto = require("crypto");
-const { hashPassword } = require("../utils/cryto.js");
+const { hashPassword } = require("../utils/crypto.js");
 const jwt = require("jsonwebtoken");
 const { Sequelize } = require("sequelize");
 const Op = Sequelize.Op || {
@@ -92,6 +92,9 @@ class UserService extends CRUDService {
       roleId: 2,
       membershipId: 1,
     });
+    if (this.db.Cart) {
+      await this.db.Cart.create({ userId: newUser.id });
+    }
     return newUser;
   }
 
@@ -120,7 +123,6 @@ class UserService extends CRUDService {
       return false;
     }
     const encryptedPassword = hashPassword(password, dbUser.salt);
-    console.log(encryptedPassword, dbUser.password);
     if (encryptedPassword === dbUser.password) {
       return dbUser;
     } else {

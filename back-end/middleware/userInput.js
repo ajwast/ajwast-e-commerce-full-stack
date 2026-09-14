@@ -68,19 +68,8 @@ function checkUserInput(req, res, next) {
   }
 
   // Validate email
-  // Check email contains "@" and "." characters
-  if (email.includes("@") && email.includes(".")) {
-    // Get positions of symbols inside input
-    const atPosition = email.indexOf("@");
-    const dotPosition = email.indexOf(".");
-    const charDistance = dotPosition - atPosition;
-    const dotToEnd = email.length - dotPosition;
-    // Check email has at least 2 characters between start and "@",
-    // between "@" and "." and between "." and end. Also validates that @ appears before "."
-    if (atPosition < 2 || charDistance < 3 || dotToEnd < 3) {
-      return res.status(400).json(msg.error(400, "Invalid email address"));
-    }
-  } else {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
     return res.status(400).json(msg.error(400, "Invalid email address"));
   }
 

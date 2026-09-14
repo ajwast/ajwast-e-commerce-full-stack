@@ -63,10 +63,7 @@ class ProductService extends CRUDService {
     }
     if (!item.isDeleted) {
       await item.update({ isDeleted: true });
-      return item;
     }
-
-    await item.update({ isDeleted: false });
     return item;
   }
 
@@ -76,7 +73,7 @@ class ProductService extends CRUDService {
     INNER JOIN brands ON products.brandId = brands.id 
     INNER JOIN categories ON products.categoryId = categories.id`;
 
-    const conditions = [];
+    const conditions = ["(products.isDeleted = 0 OR products.isDeleted = false)"];
     const replacements = [];
 
     if (name) {

@@ -84,10 +84,7 @@ class CartService extends CRUDService {
       return false;
     }
 
-    const cart = await this.model.findOne({ where: { userId } });
-    if (!cart) {
-      return false;
-    }
+    const [cart] = await this.model.findOrCreate({ where: { userId } });
 
     // Either add a new item to the cart or increment to an existing quantity
     const [cartItem, created] = await this.db.CartItem.findOrCreate({
