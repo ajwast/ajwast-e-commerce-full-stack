@@ -19,6 +19,16 @@ The back end will run on address: "http://localhost:3000"
 
 Send a GET request to the "/init" endpoint via Postman to populate the database.
 
+## MCP Server
+
+The MCP server uses the stdio transport and runs independently from the Express API. Start it from the `back-end` directory with:
+
+```sh
+npm run mcp
+```
+
+The server currently exposes a `ping` tool as a starting point for adding e-commerce tools in `mcp/mcp-server.js`.
+
 ## Example ENV
 
 ```

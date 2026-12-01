@@ -111,6 +111,32 @@ class OrderService extends CRUDService {
     await order.update({ statusId });
     return order;
   }
+
+  async getSalesAnalytics(startDate, endDate) {
+    const analytics = await this.model.findAll({
+      attributes: [
+        [
+          this.db.sequelize.fn("COUNT", this.db.sequelize.col("id")),
+          "orderCount",
+        ],
+        [
+          this.db.sequelize.fn("SUM", this.db.sequelize.col("totalAmount")),
+          "totalRevenue",
+        ],
+        [
+          this.db.sequelize.literal("SUM(totalAmount) / NULLIF(COUNT(id), 0)"),
+          "averageOrderValue",
+        ],
+      ],
+      where: {
+        createdAt: {
+          [this.db.Sequelize.Op.between]: [startDate, endDate],
+        },
+      },
+    });
+
+    return analytics[0];
+  }
 }
 
 module.exports = OrderService;

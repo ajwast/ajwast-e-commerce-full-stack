@@ -14,6 +14,7 @@ const cartRouter = require("./routes/cart");
 const membershipRouter = require("./routes/membership");
 const rolesRouter = require("./routes/roles");
 const searchRouter = require("./routes/search");
+const mcpRouter = require("./routes/mcp");
 
 const swaggerUi = require("swagger-ui-express");
 const swaggerFile = require("./swagger-output.json");
@@ -40,6 +41,7 @@ app.use("/cart", cartRouter);
 app.use("/membership", membershipRouter);
 app.use("/roles", rolesRouter);
 app.use("/search", searchRouter);
+app.use("/mcp", mcpRouter);
 app.use("/doc", swaggerUi.serve, swaggerUi.setup(swaggerFile));
 
 // catch 404 and forward to error handler

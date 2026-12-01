@@ -12,8 +12,6 @@ const { defineOrderItem } = require("./orderItem.js");
 const { defineCart } = require("./cart.js");
 const { defineCartItem } = require("./cartItems.js");
 
-const { execSync } = require("child_process");
-
 function initDB() {
   let sequelize;
   const { DB_HOST, DB_USER, DB_PASSWORD, DB_NAME } = process.env;

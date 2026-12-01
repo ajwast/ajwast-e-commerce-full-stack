@@ -73,7 +73,9 @@ class ProductService extends CRUDService {
     INNER JOIN brands ON products.brandId = brands.id 
     INNER JOIN categories ON products.categoryId = categories.id`;
 
-    const conditions = ["(products.isDeleted = 0 OR products.isDeleted = false)"];
+    const conditions = [
+      "(products.isDeleted = 0 OR products.isDeleted = false)",
+    ];
     const replacements = [];
 
     if (name) {
@@ -96,6 +98,49 @@ class ProductService extends CRUDService {
     }
 
     const [results, metadata] = await this.db.sequelize.query(query, {
+      replacements: replacements,
+    });
+
+    return results;
+  }
+
+  async searchProducts({ query, category, minPrice, maxPrice, limit }) {
+    let whereClause =
+      "WHERE (products.isDeleted = 0 OR products.isDeleted = false)";
+    const replacements = [];
+
+    if (query) {
+      whereClause += " AND products.name LIKE ?";
+      replacements.push(`%${query}%`);
+    }
+
+    if (category) {
+      whereClause += " AND categories.name = ?";
+      replacements.push(category);
+    }
+
+    if (minPrice !== undefined) {
+      whereClause += " AND products.price >= ?";
+      replacements.push(minPrice);
+    }
+
+    if (maxPrice !== undefined) {
+      whereClause += " AND products.price <= ?";
+      replacements.push(maxPrice);
+    }
+
+    const limitClause = limit ? `LIMIT ${limit}` : "";
+
+    const sqlQuery = `
+      SELECT products.id, products.name, brands.name AS brand, categories.name AS category, products.description, products.price, products.quantity, products.isDeleted, products.createdAt, products.imgurl
+      FROM products
+      INNER JOIN brands ON products.brandId = brands.id
+      INNER JOIN categories ON products.categoryId = categories.id
+      ${whereClause}
+      ${limitClause};
+    `;
+
+    const [results, metadata] = await this.db.sequelize.query(sqlQuery, {
       replacements: replacements,
     });
 
