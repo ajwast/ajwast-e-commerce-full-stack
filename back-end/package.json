@@ -6,10 +6,10 @@
   "scripts": {
     "start": "node --env-file=.env ./bin/www",
     "dev": "node swagger.js && node --env-file=.env ./bin/www",
-    "mcp": "node --env-file=.env ./mcp/server.js",
     "test": "jest"
   },
   "dependencies": {
+    "@modelcontextprotocol/node": "^2.1.2",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@types/jest": "^30.0.0",
     "cookie-parser": "~1.4.4",

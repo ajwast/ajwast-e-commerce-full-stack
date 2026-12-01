@@ -1,11 +1,9 @@
 const { McpServer } = require("@modelcontextprotocol/server");
 const { z } = require("zod");
 const ProductService = require("../services/ProductService");
-const UserService = require("../services/UserService");
 const OrderService = require("../services/OrderService");
 const db = require("../models/index.js");
 const productService = new ProductService(db);
-const userService = new UserService(db);
 const orderService = new OrderService(db);
 
 function createMcpServer() {
@@ -14,7 +12,7 @@ function createMcpServer() {
     version: "1.0.0",
   });
 
-  // 1. Read-only Product Search tool (using ProductService, with optional user lookup via UserService)
+  // 1. Read-only Product Search tool (using ProductService)
   server.registerTool(
     "search_products",
     {
@@ -26,14 +24,11 @@ function createMcpServer() {
           .string()
           .optional()
           .describe("Search term for product name or SKU"),
+        brand: z.string().optional().describe("Filter by brand slug or name"),
         category: z
           .string()
           .optional()
           .describe("Filter by category slug or name"),
-        userId: z
-          .string()
-          .optional()
-          .describe("Optional user/seller ID to filter products by"),
         minPrice: z.number().nonnegative().optional(),
         maxPrice: z.number().nonnegative().optional(),
         limit: z.number().int().min(1).max(50).default(10),
@@ -45,10 +40,11 @@ function createMcpServer() {
         openWorldHint: false,
       },
     },
-    async ({ query, category, minPrice, maxPrice, limit }) => {
+    async ({ query, brand, category, minPrice, maxPrice, limit }) => {
       try {
-        const products = await ProductService.searchProducts({
+        const products = await productService.searchProducts({
           query,
+          brand,
           category,
           minPrice,
           maxPrice,
@@ -95,7 +91,7 @@ function createMcpServer() {
     },
     async ({ startDate, endDate, groupBy }) => {
       try {
-        const summary = await OrderService.getSalesAnalytics({
+        const summary = await orderService.getSalesAnalytics({
           startDate,
           endDate,
           groupBy,
@@ -116,6 +112,113 @@ function createMcpServer() {
             { type: "text", text: `Sales analytics failed: ${err.message}` },
           ],
         };
+      }
+    },
+  );
+
+  server.registerResource(
+    "product-record",
+    "product://{productId}",
+    {
+      title: "Product Record by ID",
+      description: "Dynamic read-only resource for a product by its ID.",
+      mimeType: "application/json",
+    },
+    async (uri) => {
+      const productId = uri.path.split("/").pop();
+      try {
+        const product = await productService.getOne(productId);
+        if (!product) {
+          throw new Error(`Product with ID ${productId} not found`);
+        }
+        return {
+          contents: [
+            {
+              uri: uri.href,
+              mimeType: "application/json",
+              text: JSON.stringify(product, null, 2),
+            },
+          ],
+        };
+      } catch (err) {
+        throw new Error(`Failed to load product resource: ${err.message}`);
+      }
+    },
+  );
+
+  server.registerResource(
+    "product-brands",
+    "catalog://brands",
+    {
+      title: "Product Brands",
+      description: "Live list of all product brands in the store catalog.",
+      mimeType: "application/json",
+    },
+    async (uri) => {
+      try {
+        const brands = await db.Brand.findAll({
+          attributes: ["id", "name"],
+          order: [["name", "ASC"]],
+          raw: true,
+        });
+
+        return {
+          contents: [
+            {
+              uri: uri.href,
+              mimeType: "application/json",
+              text: JSON.stringify(
+                {
+                  count: brands.length,
+                  brands,
+                },
+                null,
+                2,
+              ),
+            },
+          ],
+        };
+      } catch (err) {
+        throw new Error(`Failed to load brands resource: ${err.message}`);
+      }
+    },
+  );
+
+  // Dynamic read-only resource for all product categories
+  server.registerResource(
+    "product-categories",
+    "catalog://categories",
+    {
+      title: "Product Categories",
+      description: "Live list of all product categories in the store catalog.",
+      mimeType: "application/json",
+    },
+    async (uri) => {
+      try {
+        const categories = await db.Category.findAll({
+          attributes: ["id", "name"],
+          order: [["name", "ASC"]],
+          raw: true,
+        });
+
+        return {
+          contents: [
+            {
+              uri: uri.href,
+              mimeType: "application/json",
+              text: JSON.stringify(
+                {
+                  count: categories.length,
+                  categories,
+                },
+                null,
+                2,
+              ),
+            },
+          ],
+        };
+      } catch (err) {
+        throw new Error(`Failed to load categories resource: ${err.message}`);
       }
     },
   );

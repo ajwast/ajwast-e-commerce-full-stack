@@ -104,7 +104,7 @@ class ProductService extends CRUDService {
     return results;
   }
 
-  async searchProducts({ query, category, minPrice, maxPrice, limit }) {
+  async searchProducts({ query, brand, category, minPrice, maxPrice, limit }) {
     let whereClause =
       "WHERE (products.isDeleted = 0 OR products.isDeleted = false)";
     const replacements = [];
@@ -112,6 +112,11 @@ class ProductService extends CRUDService {
     if (query) {
       whereClause += " AND products.name LIKE ?";
       replacements.push(`%${query}%`);
+    }
+
+    if (brand) {
+      whereClause += " AND brands.name = ?";
+      replacements.push(brand);
     }
 
     if (category) {

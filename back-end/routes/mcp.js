@@ -6,7 +6,7 @@ const {
 } = require("@modelcontextprotocol/node");
 const { createMcpServer } = require("../mcp/server");
 
-router.post("/", validateAuth, checkAdmin, async (req, res) => {
+router.post("/", async (req, res) => {
   const server = createMcpServer();
   const transport = new NodeStreamableHTTPServerTransport({
     sessionIdGenerator: undefined, // Stateless mode
